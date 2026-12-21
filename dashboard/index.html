@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Sales Pipeline Analytics — Dashboard</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --ink:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --good:#34d399; --bad:#f87171; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:28px 32px 8px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  header p { color:var(--muted); margin:0; max-width:880px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:18px; padding:20px 32px 32px; }
+  .card { background:var(--card); border-radius:14px; padding:20px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .card .sub { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.45; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:16px 32px 0; }
+  .kpi { background:var(--card); border-radius:14px; padding:16px; }
+  .kpi .v { font-size:24px; font-weight:700; color:var(--accent); }
+  .kpi .l { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .bar-row { display:flex; align-items:center; gap:10px; margin:7px 0; font-size:13px; }
+  .bar-row .name { width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-track { flex:1; background:#0b1220; border-radius:6px; height:16px; }
+  .bar-fill { height:100%; border-radius:6px; background:var(--accent); }
+  .bar-row .val { width:110px; text-align:right; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 6px; text-align:right; border-bottom:1px solid #334155; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  footer { padding:0 32px 28px; color:var(--muted); font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CRM Sales Pipeline Analytics</h1>
+  <p>8,800 opportunities · 30 agents · 7 products · 2017. Source: Maven Analytics Data Playground (data.world, Public Domain). Analysis by Kevin Ahmad Revaldi — every figure reproducible from the SQL in <code>../sql/</code>.</p>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><div class="v">63.2%</div><div class="l">Win rate on closed deals</div></div>
+  <div class="kpi"><div class="v">$10.01M</div><div class="l">Won revenue (4,238 deals)</div></div>
+  <div class="kpi"><div class="v">51.8 days</div><div class="l">Avg. won sales cycle</div></div>
+  <div class="kpi"><div class="v">$3.13M</div><div class="l">Weighted open-pipeline forecast</div></div>
+  <div class="kpi"><div class="v">2.4×</div><div class="l">Top agent vs #2 revenue</div></div>
+</section>
+
+<div class="grid">
+  <div class="card">
+    <h2>Pipeline by stage</h2>
+    <p class="sub">48.2% won, 28.1% lost; 2,089 deals still open. Losses surface early (41.5 days) — wins need nurturing (51.8 days).</p>
+    <div id="stages"></div>
+  </div>
+
+  <div class="card">
+    <h2>Top agents by revenue</h2>
+    <p class="sub">Darcel Schlecht carries $1.15M — volume, not win rate, separates the top (all cluster at 62–65%).</p>
+    <div id="agents"></div>
+  </div>
+
+  <div class="card">
+    <h2>Product performance</h2>
+    <p class="sub">GTX Pro line = 61% of revenue. GTK 500: 40 whale deals at $26.7k. MG Special: 793 wins, 0.4% of revenue.</p>
+    <table id="products"><thead><tr><th>Product</th><th>Win %</th><th>Revenue</th><th>Avg close</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Sector performance</h2>
+    <p class="sub">Retail leads; win rates cluster 61–65% everywhere — sector mix is not the lever.</p>
+    <table id="sectors"><thead><tr><th>Sector</th><th>Win %</th><th>Revenue</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Quarterly won revenue &amp; forecast</h2>
+    <p class="sub">Q2 2017 peaked at $3.09M. Open pipeline: $4.96M gross → $3.13M weighted at the 63.2% win rate.</p>
+    <div id="quarters"></div>
+    <table style="margin-top:12px"><thead><tr><th>Open stage</th><th>Deals</th><th>Gross</th><th>Weighted</th></tr></thead>
+    <tbody>
+      <tr><td>Engaging</td><td>1,589</td><td>$3,884,845</td><td>$2,453,282</td></tr>
+      <tr><td>Prospecting</td><td>500</td><td>$1,072,016</td><td>$676,979</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Recommendations</h2>
+    <p class="sub">What the data says to do next:</p>
+    <table>
+      <tr><td>1. Replicate the top agent's pipeline volume — capacity is the lever</td></tr>
+      <tr><td>2. Protect the GTX Pro line; bundle MG Special instead of selling it alone</td></tr>
+      <tr><td>3. Run GTK 500 as a named-account motion with senior coverage</td></tr>
+      <tr><td>4. Close-or-kill review for Engaging deals older than ~52 days</td></tr>
+    </table>
+  </div>
+</div>
+
+<footer>Built with SQL (SQLite) from CRM Sales Opportunities CSVs · Result sets in <code>../results/</code> · Queries in <code>../sql/</code></footer>
+
+<script>
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const stages = [['Won',4238,'#34d399'],['Lost',2473,'#f87171'],['Engaging',1589,'#f59e0b'],['Prospecting',500,'#38bdf8']];
+document.getElementById('stages').innerHTML = stages.map(([n,v,c])=>
+  `<div class="bar-row"><div class="name">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${100*v/8800}%;background:${c}"></div></div><div class="val">${v.toLocaleString()} · ${(100*v/8800).toFixed(1)}%</div></div>`).join('');
+const agents = [['Darcel Schlecht',1153214],['Vicki Laflamme',478396],['Kary Hendrixson',454298],['Cassey Cress',450489],['Donn Cantrell',445860],['Reed Clapper',438336]];
+document.getElementById('agents').innerHTML = agents.map(([n,v])=>
+  `<div class="bar-row"><div class="name">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${100*v/1153214}%"></div></div><div class="val">${money(v)}</div></div>`).join('');
+const products = [['GTXPro',63.6,3510578,4816],['GTX Plus Pro',64.3,2629651,5490],['MG Advanced',60.3,2216387,3389],['GTX Plus Basic',62.1,705275,1080],['GTX Basic',63.7,499263,546],['GTK 500',60.0,400612,26707],['MG Special',64.8,43768,55]];
+document.querySelector('#products tbody').innerHTML = products.map(p=>
+  `<tr><td>${p[0]}</td><td>${p[1].toFixed(1)}</td><td>${money(p[2])}</td><td>${money(p[3])}</td></tr>`).join('');
+const sectors = [['retail',63.1,1867528],['technolgy',63.4,1515487],['medical',62.3,1359595],['software',63.9,1077934],['finance',61.2,950908],['marketing',64.8,922321]];
+document.querySelector('#sectors tbody').innerHTML = sectors.map(s=>
+  `<tr><td>${s[0]}</td><td>${s[1].toFixed(1)}</td><td>${money(s[2])}</td></tr>`).join('');
+const quarters = [['2017-Q1',1134672],['2017-Q2',3086111],['2017-Q3',2982255],['2017-Q4',2802496]];
+document.getElementById('quarters').innerHTML = quarters.map(([n,v])=>
+  `<div class="bar-row"><div class="name">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${100*v/3086111}%"></div></div><div class="val">${money(v)}</div></div>`).join('');
+</script>
+</body>
+</html>
